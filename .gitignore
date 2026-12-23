@@ -1,0 +1,9 @@
+node_modules/
+/dist/
+/build/
+/.mygo/
+mygo_windows_*.syso
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+# 特定智能体的目录不进仓库，skills 真相源只在 .agents/skills/（见其 README）
+/.claude/

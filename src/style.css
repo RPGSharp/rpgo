@@ -1,0 +1,21 @@
+/* Tailwind v4：只引 theme 与 utilities，不引 preflight。
+   reset 交给 Element Plus；preflight 的 `svg{display:block}` 与
+   `border:0` 会破坏 Blockly 的画布注入和 HTML 字段输入框。 */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+/* Blockly 容器必须有确定尺寸（BlockWorkspace 用 h-full/w-full）。 */
+.blockly-host {
+  height: 100%;
+  width: 100%;
+}

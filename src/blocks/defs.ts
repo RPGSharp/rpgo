@@ -36,18 +36,21 @@ const blockDefs = [
   },
   {
     type: "rpgo_repeat",
-    message0: "重复 %1 次 %2",
+    // C 形的语句输入必须单独一行（message1），与文本同行会被 Blockly 折行，
+    // 导致父块宽度不包住子块、连接看起来有缝。
+    message0: "重复 %1 次",
     args0: [
       { type: "input_value", name: "TIMES", check: "Number", shadow: "math_number" },
-      { type: "input_statement", name: "SUBSTACK" },
     ],
+    message1: "%1",
+    args1: [{ type: "input_statement", name: "SUBSTACK" }],
     previousStatement: null,
     nextStatement: null,
     colour: "#c99b2e",
   },
   {
     type: "rpgo_if_key",
-    message0: "如果按下 %1，则 %2",
+    message0: "如果按下 %1",
     args0: [
       {
         type: "field_dropdown",
@@ -61,8 +64,9 @@ const blockDefs = [
           ["回车", "enter"],
         ],
       },
-      { type: "input_statement", name: "SUBSTACK" },
     ],
+    message1: "则 %1",
+    args1: [{ type: "input_statement", name: "SUBSTACK" }],
     previousStatement: null,
     nextStatement: null,
     colour: "#c99b2e",

@@ -38,8 +38,20 @@ rpgo = RPG Maker MV 式游戏编辑器 + 自己的 2D 运行时（MyGo + Vue + B
 ## 已踩过的坑（改动相关区域前必读）
 
 - Blockly v13：toolbox 条目必须 `{kind:"block",type:...}`；`message0` 必须引用全部
-  参数（C 形积木写 `%2`）；shadow 只在 flyout/serialization 路径实例化；
-  子积木序列化是内联嵌套对象，`math_number` 常为字符串。
+  参数，但 **C 形积木的语句输入要单独放 `message1`/`args1`**（与文本同行会折行、
+  父块不包住子块）；shadow 只在 flyout/serialization 路径实例化；
+  子积木序列化是内联嵌套对象，`math_number` 常为字符串；
+  容器尺寸变化（Splitter 拖拽/窗口缩放）Blockly 不自动跟随，需 ResizeObserver →
+  `Blockly.svgResize(ws)`（注意：`ws.resize()` 只重排组件、不重读容器，救不回来）。
+- v13 默认渲染器 thrasos 的 C 形积木有两处固有缝（腔底比子块底线低 4px、子块更宽时
+  悬出右缘），标准 `controls_repeat_ext` 同样复现。自定义渲染器「rpgo」
+  （`src/blocks/renderer.ts`）修复：`STATEMENT_BOTTOM_SPACER = -NOTCH_HEIGHT`，
+  并在 `computeBounds_` 里把 **`this.width`** 撑到包住语句行子块——只拉语句行宽度会让
+  底行路径收笔斜穿块体（白色对角纹，实测踩坑）。
 - SQLite 保留字 `order`：GORM 用 `gorm:"column:sort_order"`。
+- Element Plus horizontal el-menu 的底部分割线画在 ul 的 `border-bottom:1px`（ul 高度是
+  border-box），**别给 `.el-sub-menu__title` 覆写 height**——超出内容盒 1px 会在悬停时
+  （标题背景变实色）正好盖掉分割线；箭头可 `display:none` 隐藏（RMMV 顶级菜单无箭头）。
 - Tailwind 不开 preflight（会破坏 Blockly 字段输入与 Element Plus 样式）。
-- e2e 需 `mygo build -debug` + `GOFLAGS="-tags=e2e"`（生产构建剔除 automation）。
+- e2e 需 `mygo build -debug` + `GOFLAGS="-tags=e2e"`（生产构建剔除 automation）；
+  `mygo-automation close` 只关会话不杀应用，重启用 `pkill -x rpgo` 清场，否则截图来自旧实例。

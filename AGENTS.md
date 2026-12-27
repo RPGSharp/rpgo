@@ -39,7 +39,9 @@ rpgo = RPG Maker MV 式游戏编辑器 + 自己的 2D 运行时（MyGo + Vue + B
 
 - Blockly v13：toolbox 条目必须 `{kind:"block",type:...}`；`message0` 必须引用全部
   参数，但 **C 形积木的语句输入要单独放 `message1`/`args1`**（与文本同行会折行、
-  父块不包住子块）；shadow 只在 flyout/serialization 路径实例化；
+  父块不包住子块）；shadow 只在 flyout/serialization 路径实例化，且 **13.5.1 起
+  积木定义 args0 的 `shadow` 属性不生效**（inputFromJson 不读它）——影子必须写在
+  toolbox 条目的 `inputs:{名:{shadow:{type,fields}}}` 里；
   子积木序列化是内联嵌套对象，`math_number` 常为字符串；
   容器尺寸变化（Splitter 拖拽/窗口缩放）Blockly 不自动跟随，需 ResizeObserver →
   `Blockly.svgResize(ws)`（注意：`ws.resize()` 只重排组件、不重读容器，救不回来）。

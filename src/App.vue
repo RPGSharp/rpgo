@@ -2,6 +2,7 @@
 import type * as Blockly from "blockly";
 import { computed, onMounted, shallowRef } from "vue";
 import { ElMessage } from "element-plus";
+import BlockPalettePanel from "./components/BlockPalettePanel.vue";
 import BlockWorkspace from "./components/BlockWorkspace.vue";
 import DatabasePanel from "./components/DatabasePanel.vue";
 import EditorToolbar from "./components/EditorToolbar.vue";
@@ -23,10 +24,12 @@ import type { EventInfo } from "./mygo";
  * 左列内部再纵向 split 为图块板 + 地图列表 / 底部状态栏（分格）。
  * 配色沿用 Element Plus 默认主题。
  * 模式3：中央区顶部 = 事件标签页（单击切页、双击弹编辑模态框、＋/× 增删），
- * 右列 = 积木分类面板（驱动 Blockly flyout）。
+ * 左上 = 积木分类面板、右列 = 该分类的积木调色板（点击积木加入画布）。
  */
 const mode = shallowRef<EditorMode>("event");
 const activeCategory = shallowRef("system");
+/** 事件模式所选积木分类（左上 ToolboxPanel ↔ 右列 BlockPalettePanel 共享）。 */
+const toolboxCategory = shallowRef("动作");
 const {
   events,
   selectedId,
@@ -126,12 +129,13 @@ function onTool(key: string) {
     <!-- 主体三区（蓝框）：外层横向 Splitter 切出三块绿色区域，lazy=拖动松手才生效，
          避免拖拽全程反复触发 Blockly 重排；左右两块设 min 防压缩（不再 collapsible）。 -->
     <el-splitter lazy class="min-h-0 flex-1">
-      <!-- 第一区（绿）：内部再纵向切为上下两块橙色区域：上图块板、下地图列表 -->
+      <!-- 第一区（绿）：内部纵向切为上下两块——上：模式3 = 积木分类，其余 = 图块板；下：地图列表 -->
       <el-splitter-panel size="240" min="180" max="420">
         <aside class="h-full bg-[var(--el-bg-color-page)]">
           <el-splitter layout="vertical" lazy class="h-full">
             <el-splitter-panel size="58%" min="160">
-              <TileboardPanel />
+              <ToolboxPanel v-if="mode === 'event'" v-model="toolboxCategory" />
+              <TileboardPanel v-else />
             </el-splitter-panel>
             <el-splitter-panel min="140">
               <MapListPanel />
@@ -185,10 +189,15 @@ function onTool(key: string) {
         </main>
       </el-splitter-panel>
 
-      <!-- 第三区（绿）：模式3 = 积木分类；数据库 = 类目侧栏；模式1 = 地图属性 -->
+      <!-- 第三区（绿）：模式3 = 积木调色板（所选分类的具体积木，点击加入画布）；
+           数据库 = 类目侧栏；模式1 = 地图属性 -->
       <el-splitter-panel size="264" min="200" max="480">
         <aside class="flex h-full flex-col bg-[var(--el-bg-color-page)]">
-          <ToolboxPanel v-if="mode === 'event'" :workspace="blockWorkspace" />
+          <BlockPalettePanel
+            v-if="mode === 'event'"
+            :category="toolboxCategory"
+            :target="blockWorkspace"
+          />
           <DatabasePanel
             v-else-if="mode === 'database'"
             :active="activeCategory"

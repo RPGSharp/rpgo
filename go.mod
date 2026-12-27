@@ -3,7 +3,7 @@ module rpgo
 go 1.27.3
 
 require (
-	github.com/egoist/mygo v1.0.0-beta.15
+	github.com/egoist/mygo v1.0.0-beta.17
 	github.com/glebarez/sqlite v1.11.0
 	gorm.io/gorm v1.31.2
 )

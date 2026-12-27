@@ -6,12 +6,16 @@ import * as Blockly from "blockly";
  * 这里的积木类型、字段名、输入名与 Go 侧 `engine/blockjson/decode.go`
  * 是同一份序列化契约：改任何一边都要同步另一边，并升 serialize.FORMAT_VERSION。
  * 后续加积木的流程：defs 定义 → toolbox 归类 → decode.go 加 op → decode_test 加用例。
+ *
+ * 注意：数值输入的影子块**不写在这里**——v13.5.1 的建块路径（block.ts
+ * `inputFromJson`）已不处理 args0 的 `shadow` 属性，写了也不会实例化。
+ * 影子定义统一放在 toolbox.ts 的条目 state 里。
  */
 const blockDefs = [
   {
     type: "rpgo_move",
     message0: "移动 %1 步",
-    args0: [{ type: "input_value", name: "STEPS", check: "Number", shadow: "math_number" }],
+    args0: [{ type: "input_value", name: "STEPS", check: "Number" }],
     previousStatement: null,
     nextStatement: null,
     colour: "#3aa76d",
@@ -29,7 +33,7 @@ const blockDefs = [
   {
     type: "rpgo_wait",
     message0: "等待 %1 秒",
-    args0: [{ type: "input_value", name: "SECONDS", check: "Number", shadow: "math_number" }],
+    args0: [{ type: "input_value", name: "SECONDS", check: "Number" }],
     previousStatement: null,
     nextStatement: null,
     colour: "#c99b2e",
@@ -40,7 +44,7 @@ const blockDefs = [
     // 导致父块宽度不包住子块、连接看起来有缝。
     message0: "重复 %1 次",
     args0: [
-      { type: "input_value", name: "TIMES", check: "Number", shadow: "math_number" },
+      { type: "input_value", name: "TIMES", check: "Number" },
     ],
     message1: "%1",
     args1: [{ type: "input_statement", name: "SUBSTACK" }],

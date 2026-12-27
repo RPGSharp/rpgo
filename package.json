@@ -2,6 +2,7 @@
   "name": "rpgo",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "dev": "mygo dev",
     "dev:ios": "mygo dev -platform ios",
